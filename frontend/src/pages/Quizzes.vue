@@ -177,7 +177,11 @@ const getErrorMessage = (error) => {
 }
 
 onMounted(() => {
-	if (!user.data?.is_moderator && !user.data?.is_instructor) {
+	if (
+		!user.data?.is_moderator &&
+		!user.data?.is_instructor &&
+		!user.data?.is_evaluator
+	) {
 		router.push({ name: 'Courses' })
 	} else if (!user.data?.is_moderator) {
 		quizFilters.value['owner'] = user.data?.name

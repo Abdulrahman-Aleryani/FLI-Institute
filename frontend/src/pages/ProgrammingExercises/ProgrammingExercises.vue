@@ -105,7 +105,7 @@ import {
 } from 'frappe-ui'
 import { ClipboardList, Plus } from 'lucide-vue-next'
 import { sessionStore } from '@/stores/session'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import ProgrammingExerciseForm from '@/pages/ProgrammingExercises/ProgrammingExerciseForm.vue'
 
 const exerciseCount = ref<number>(0)
@@ -115,9 +115,14 @@ const showForm = ref<boolean>(false)
 const exerciseID = ref<string | null>('new')
 const user = inject<any>('$user')
 const router = useRouter()
+const route = useRoute()
 
 onMounted(() => {
 	validatePermissions()
+	if (route.query.new === 'true') {
+		exerciseID.value = 'new'
+		showForm.value = true
+	}
 	getExerciseCount()
 })
 

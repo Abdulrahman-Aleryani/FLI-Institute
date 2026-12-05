@@ -25,23 +25,7 @@
 					v-model="assessment"
 					:doctype="assessmentType"
 					:label="__('Assessment')"
-					:onCreate="
-						(value, close) => {
-							close()
-							if (assessmentType === 'LMS Quiz') {
-								router.push({
-									name: 'QuizForm',
-									params: {
-										quizID: 'new',
-									},
-								})
-							} else if (assessmentType === 'LMS Assignment') {
-								router.push({
-									name: 'Assignments',
-								})
-							}
-						}
-					"
+					:onCreate="(value, close) => openCreateForm(close)"
 				/>
 			</div>
 		</template>
@@ -50,7 +34,7 @@
 <script setup>
 import { Dialog, FormControl, createResource, toast } from 'frappe-ui'
 import Link from '@/components/Controls/Link.vue'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 const show = defineModel()
@@ -82,7 +66,34 @@ const assessmentResource = createResource({
 	},
 })
 
+watch(assessmentType, () => {
+	assessment.value = null
+})
+
+const openCreateForm = (close) => {
+	close()
+
+	const routes = {
+		'LMS Quiz': { name: 'Quizzes' },
+		'LMS Assignment': { name: 'Assignments' },
+		'LMS Programming Exercise': { name: 'ProgrammingExercises' },
+	}
+	const route = routes[assessmentType.value]
+	if (!route) return
+
+	show.value = false
+	router.push({ ...route, query: { new: 'true' } })
+}
+
 const addAssessment = (close) => {
+	if (!assessmentType.value) {
+		toast.error(__('Please select an assessment type'))
+		return
+	}
+	if (!assessment.value) {
+		toast.error(__('Please select an assessment'))
+		return
+	}
 	assessmentResource.submit(
 		{},
 		{
@@ -90,6 +101,9 @@ const addAssessment = (close) => {
 				assessments.value.reload()
 				toast.success(__('Assessment added successfully'))
 				close()
+			},
+			onError(err) {
+				toast.error(err.messages?.[0] || err)
 			},
 		}
 	)

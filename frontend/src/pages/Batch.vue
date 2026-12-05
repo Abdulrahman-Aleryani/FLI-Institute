@@ -297,7 +297,7 @@ const tabs = computed(() => {
 		icon: Laptop,
 	})
 
-	if (isAdmin.value) {
+	if (isAdmin.value || user.data?.is_instructor) {
 		batchTabs.push({
 			label: 'Assessments',
 			icon: BookOpenCheck,

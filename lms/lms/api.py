@@ -71,9 +71,9 @@ def get_user_info():
 		as_dict=1,
 	)
 	user["roles"] = frappe.get_roles(user.name)
-	user.is_instructor = "Course Creator" in user.roles
+	user.is_instructor = bool({"Course Creator", "Instructor", "LMS Instructor"} & set(user.roles))
 	user.is_moderator = "Moderator" in user.roles
-	user.is_evaluator = "Batch Evaluator" in user.roles
+	user.is_evaluator = bool({"Batch Evaluator", "Evaluator"} & set(user.roles))
 	user.is_interviewer = "Interviewer" in user.roles
 	user.is_student = (
 		not user.is_instructor
@@ -907,7 +907,14 @@ def check_app_permission():
 		return True
 
 	roles = frappe.get_roles()
-	lms_roles = ["Moderator", "Course Creator", "Batch Evaluator", "LMS Student"]
+	lms_roles = [
+		"Moderator",
+		"Course Creator",
+		"Batch Evaluator",
+		"LMS Student",
+		"Instructor",
+		"LMS Instructor",
+	]
 	if any(role in roles for role in lms_roles):
 		return True
 
@@ -1027,7 +1034,9 @@ def save_certificate_details(
 
 @frappe.whitelist()
 def delete_documents(doctype, documents):
-	frappe.only_for("Moderator")
+	frappe.only_for(
+		["Moderator", "Course Creator", "Batch Evaluator", "Instructor", "LMS Instructor"]
+	)
 	for doc in documents:
 		frappe.delete_doc(doctype, doc)
 

@@ -137,7 +137,7 @@ const options = createResource({
 	url: 'frappe.desk.search.search_link',
 	cache: [props.doctype, text.value],
 	method: 'POST',
-	auto: true,
+	auto: false,
 	params: {
 		txt: text.value,
 		doctype: props.doctype,
@@ -155,6 +155,10 @@ const options = createResource({
 })
 
 const reload = (val) => {
+	if (!props.doctype) {
+		options.data = []
+		return
+	}
 	options.update({
 		params: {
 			txt: val,

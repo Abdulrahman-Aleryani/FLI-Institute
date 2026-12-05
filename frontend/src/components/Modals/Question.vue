@@ -335,6 +335,9 @@ const updateQuestion = () => {
 							toast.success(__('Question updated successfully'))
 							quiz.value.reload()
 						},
+						onError(err) {
+							toast.error(err.messages?.[0] || err)
+						},
 					}
 				)
 			},

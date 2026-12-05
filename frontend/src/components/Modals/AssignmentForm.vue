@@ -127,8 +127,16 @@ const validateFields = () => {
 	assignment.question = sanitizeHTML(assignment.question)
 }
 
+const showError = (err: any) => {
+	toast.error(err?.messages?.[0] || err || __('Something went wrong'))
+}
+
 const saveAssignment = () => {
 	validateFields()
+	if (!assignment.title || !assignment.type || !assignment.question) {
+		toast.error(__('Please fill in all the required fields'))
+		return
+	}
 	if (props.assignmentID == 'new') {
 		createAssignment()
 	} else {
@@ -146,6 +154,9 @@ const createAssignment = () => {
 				show.value = false
 				toast.success(__('Assignment created successfully'))
 			},
+			onError(err: any) {
+				showError(err)
+			},
 		}
 	)
 }
@@ -160,6 +171,9 @@ const updateAssignment = () => {
 			onSuccess() {
 				show.value = false
 				toast.success(__('Assignment updated successfully'))
+			},
+			onError(err: any) {
+				showError(err)
 			},
 		}
 	)

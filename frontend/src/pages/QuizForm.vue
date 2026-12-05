@@ -255,10 +255,16 @@ const props = defineProps({
 const questions = ref([])
 
 onMounted(() => {
-	if (!user.data?.is_moderator && !user.data?.is_instructor) {
+	if (
+		!user.data?.is_moderator &&
+		!user.data?.is_instructor &&
+		!user.data?.is_evaluator
+	) {
 		router.push({ name: 'Courses' })
 	}
-	if (props.quizID !== 'new') {
+	if (props.quizID === 'new') {
+		router.replace({ name: 'Quizzes', query: { new: 'true' } })
+	} else {
 		quizDetails.reload()
 	}
 	window.addEventListener('keydown', keyboardShortcut)
